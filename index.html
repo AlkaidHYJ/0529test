@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>码上星航 - 团队介绍</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-green: #0A3323;
+            --midnight-green: #105666;
+            --moss-green: #839958;
+            --rosy-brown: #D3968C;
+            --star-white: #f8f9fa;
+            --deep-teal: #084030;
+            --code-bg: #0d1117;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, var(--dark-green) 0%, var(--midnight-green) 50%, #0d2824 100%);
+            color: var(--star-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ========== A4 页面容器 ========== */
+        .a4-container {
+            max-width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 15mm 20mm;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ========== 代码背景纹理 ========== */
+        .code-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.03;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 10px;
+            line-height: 1.4;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .code-column {
+            position: absolute;
+            top: -100%;
+            writing-mode: vertical-rl;
+            animation: codeFall 30s linear infinite;
+        }
+
+        @keyframes codeFall {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(100vh); }
+        }
+
+        /* ========== 边角几何装饰 ========== */
+        .corner-decor {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .corner-decor::before,
+        .corner-decor::after {
+            content: '';
+            position: absolute;
+            background: var(--moss-green);
+            opacity: 0.3;
+        }
+
+        .corner-tl {
+            top: 20px;
+            left: 20px;
+            border-top: 2px solid var(--moss-green);
+            border-left: 2px solid var(--moss-green);
+        }
+
+        .corner-tr {
+            top: 20px;
+            right: 20px;
+            border-top: 2px solid var(--moss-green);
+            border-right: 2px solid var(--moss-green);
+        }
+
+        .corner-bl {
+            bottom: 20px;
+            left: 20px;
+            border-bottom: 2px solid var(--moss-green);
+            border-left: 2px solid var(--moss-green);
+        }
+
+        .corner-br {
+            bottom: 20px;
+            right: 20px;
+            border-bottom: 2px solid var(--moss-green);
+            border-right: 2px solid var(--moss-green);
+        }
+
+        /* 小方块装饰 */
+        .decor-square {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border: 1px solid var(--moss-green);
+            opacity: 0.4;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .decor-square-1 { top: 100px; left: 50px; }
+        .decor-square-2 { top: 150px; right: 80px; transform: rotate(45deg); }
+        .decor-square-3 { bottom: 120px; left: 70px; transform: rotate(30deg); }
+        .decor-square-4 { bottom: 180px; right: 50px; }
+
+        /* 小星球装饰 */
+        .decor-planet {
+            position: fixed;
+            border-radius: 50%;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0.15;
+            filter: blur(1px);
+        }
+
+        .planet-1 {
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle at 30% 30%, var(--moss-green), transparent);
+            top: 200px;
+            right: 150px;
+            animation: planetFloat 8s ease-in-out infinite;
+        }
+
+        .planet-2 {
+            width: 25px;
+            height: 25px;
+            background: radial-gradient(circle at 30% 30%, var(--rosy-brown), transparent);
+            bottom: 250px;
+            left: 120px;
+            animation: planetFloat 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes planetFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* 代码线条装饰 */
+        .code-line {
+            position: fixed;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--moss-green), transparent);
+            opacity: 0.2;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .code-line-1 {
+            width: 150px;
+            top: 300px;
+            left: 50px;
+        }
+
+        .code-line-2 {
+            width: 100px;
+            bottom: 350px;
+            right: 80px;
+        }
+
+        /* ========== Logo 区域 ========== */
+        .logo-section {
+            text-align: center;
+            padding: 30px 20px 40px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .logo-container {
+            display: inline-block;
+            position: relative;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            position: relative;
+            filter: drop-shadow(0 0 30px rgba(131, 153, 88, 0.5));
+        }
+
+        /* ========== 主标题 - 代码字体 + 光标效果 ========== */
+        .team-name {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 3.2rem;
+            font-weight: 700;
+            margin-top: 20px;
+            color: var(--star-white);
+            text-shadow: 0 0 20px rgba(131, 153, 88, 0.5);
+            letter-spacing: 8px;
+            line-height: 1.2;
+            display: inline-block;
+            position: relative;
+        }
+
+        .team-name::after {
+            content: '_';
+            color: var(--moss-green);
+            animation: blink 1s step-end infinite;
+            text-shadow: 0 0 15px rgba(131, 153, 88, 0.8);
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .team-name-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            color: var(--moss-green);
+            opacity: 0.3;
+            filter: blur(8px);
+            z-index: -1;
+        }
+
+        /* ========== 副标题 - 浅色小字 ========== */
+        .slogan {
+            font-size: 1rem;
+            color: var(--moss-green);
+            margin-top: 12px;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px rgba(131, 153, 88, 0.4);
+            font-weight: 300;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0.8;
+        }
+
+        /* ========== 终端窗口样式模块 ========== */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .terminal-window {
+            background: rgba(13, 17, 23, 0.85);
+            border: 1px solid rgba(131, 153, 88, 0.3);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.4),
+                inset 0 0 30px rgba(131, 153, 88, 0.05);
+            position: relative;
+        }
+
+        .terminal-header {
+            background: linear-gradient(180deg, rgba(26, 31, 42, 0.95), rgba(13, 17, 23, 0.9));
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(131, 153, 88, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .terminal-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .terminal-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-btn-red { background: #ff5f56; }
+        .terminal-btn-yellow { background: #ffbd2e; }
+        .terminal-btn-green { background: #27c93f; }
+
+        .terminal-title {
+            flex: 1;
+            text-align: center;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--moss-green);
+            letter-spacing: 2px;
+        }
+
+        .terminal-content {
+            padding: 20px;
+        }
+
+        .terminal-title-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(131, 153, 88, 0.2);
+        }
+
+        .terminal-title-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--moss-green);
+        }
+
+        .terminal-title-text {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--star-white);
+            letter-spacing: 2px;
+        }
+
+        .terminal-title-text::before {
+            content: '>';
+            color: var(--moss-green);
+            margin-right: 5px;
+        }
+
+        /* ========== 团队成员列表 ========== */
+        .team-members {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(131, 153, 88, 0.08);
+            border-radius: 6px;
+            border-left: 3px solid var(--moss-green);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .member-item:hover {
+            background: rgba(131, 153, 88, 0.15);
+            transform: translateX(5px);
+            border-left-color: var(--rosy-brown);
+        }
+
+        .member-icon {
+            width: 36px;
+            height: 36px;
+            margin-right: 14px;
+            fill: var(--moss-green);
+            flex-shrink: 0;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--star-white);
+            letter-spacing: 1px;
+        }
+
+        .member-role {
+            font-size: 0.85rem;
+            color: var(--moss-green);
+            margin-top: 3px;
+            font-weight: 400;
+        }
+
+        /* ========== 管理制度列表 ========== */
+        .rules-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .rule-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(131, 153, 88, 0.08);
+            border-radius: 6px;
+            border: 1px solid rgba(131, 153, 88, 0.15);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .rule-card:hover {
+            background: rgba(131, 153, 88, 0.15);
+            border-color: var(--rosy-brown);
+            transform: translateX(5px);
+        }
+
+        .rule-number {
+            width: 28px;
+            height: 28px;
+            background: rgba(131, 153, 88, 0.2);
+            border: 1px solid var(--moss-green);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--moss-green);
+            flex-shrink: 0;
+        }
+
+        .rule-card:hover .rule-number {
+            background: var(--moss-green);
+            color: var(--dark-green);
+        }
+
+        .rule-text {
+            flex: 1;
+            line-height: 1.5;
+            font-size: 0.95rem;
+            color: var(--star-white);
+            font-weight: 400;
+        }
+
+        /* ========== 星盘样式雷达图 ========== */
+        .radar-container {
+            position: relative;
+            padding: 15px;
+            background: rgba(16, 86, 102, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(131, 153, 88, 0.2);
+        }
+
+        .radar-wrapper {
+            position: relative;
+            height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 星盘装饰环 */
+        .astrolabe-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px dashed rgba(131, 153, 88, 0.3);
+            pointer-events: none;
+        }
+
+        .ring-1 {
+            width: 280px;
+            height: 280px;
+            animation: rotate 60s linear infinite;
+        }
+
+        .ring-2 {
+            width: 240px;
+            height: 240px;
+            border-color: rgba(131, 153, 88, 0.2);
+            animation: rotate 45s linear infinite reverse;
+        }
+
+        .ring-3 {
+            width: 200px;
+            height: 200px;
+            border-style: solid;
+            border-width: 0.5px;
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* 星盘刻度 */
+        .astrolabe-markings {
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            pointer-events: none;
+        }
+
+        .marking {
+            position: absolute;
+            width: 2px;
+            height: 8px;
+            background: rgba(131, 153, 88, 0.4);
+            left: 50%;
+            top: 0;
+            transform-origin: 50% 130px;
+        }
+
+        /* 导航仪表盘 */
+        .nav-dashboard {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .nav-item {
+            width: 38px;
+            height: 38px;
+            background: rgba(16, 86, 102, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(131, 153, 88, 0.3);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-3px) scale(1.08);
+            border-color: var(--rosy-brown);
+            box-shadow: 0 4px 15px rgba(131, 153, 88, 0.3);
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--moss-green);
+        }
+
+        .nav-item:hover svg {
+            fill: var(--rosy-brown);
+        }
+
+        /* ========== 页脚 ========== */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 30px;
+            border-top: 1px solid rgba(131, 153, 88, 0.2);
+            position: relative;
+        }
+
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--moss-green), transparent);
+        }
+
+        .footer-text {
+            color: var(--moss-green);
+            font-size: 0.95rem;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px rgba(131, 153, 88, 0.4);
+            font-weight: 300;
+            font-family: 'Fira Code', 'Courier New', monospace;
+        }
+
+        .footer-accent {
+            color: var(--rosy-brown);
+            font-size: 1.1rem;
+            margin: 0 8px;
+        }
+
+        /* ========== 打印适配 ========== */
+        @media print {
+            body {
+                background: white;
+            }
+
+            #particles-canvas,
+            .code-background,
+            .decor-planet,
+            .code-line {
+                display: none;
+            }
+
+            .a4-container {
+                max-width: none;
+                margin: 0;
+                padding: 0;
+            }
+
+            .terminal-window {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+
+            .team-name {
+                text-shadow: none;
+                color: black;
+            }
+
+            .slogan {
+                color: #666;
+            }
+        }
+
+        /* ========== 响应式设计 ========== */
+        @media (max-width: 768px) {
+            .a4-container {
+                padding: 15px;
+            }
+
+            .team-name {
+                font-size: 2.4rem;
+                letter-spacing: 5px;
+            }
+
+            .slogan {
+                font-size: 0.9rem;
+                letter-spacing: 2px;
+            }
+
+            .logo {
+                width: 100px;
+                height: 100px;
+            }
+
+            .radar-wrapper {
+                height: 280px;
+            }
+
+            .corner-decor {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Three.js 粒子背景 -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- 代码背景纹理 -->
+    <div class="code-background" id="codeBackground"></div>
+
+    <!-- 边角装饰 -->
+    <div class="corner-decor corner-tl"></div>
+    <div class="corner-decor corner-tr"></div>
+    <div class="corner-decor corner-bl"></div>
+    <div class="corner-decor corner-br"></div>
+
+    <!-- 小方块装饰 -->
+    <div class="decor-square decor-square-1"></div>
+    <div class="decor-square decor-square-2"></div>
+    <div class="decor-square decor-square-3"></div>
+    <div class="decor-square decor-square-4"></div>
+
+    <!-- 小星球装饰 -->
+    <div class="decor-planet planet-1"></div>
+    <div class="decor-planet planet-2"></div>
+
+    <!-- 代码线条装饰 -->
+    <div class="code-line code-line-1"></div>
+    <div class="code-line code-line-2"></div>
+
+    <div class="a4-container">
+        <!-- Logo 和团队名称 -->
+        <section class="logo-section">
+            <div class="logo-container">
+                <div class="logo">
+                    <svg class="logo-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" style="stop-color:#839958;stop-opacity:0.9"/>
+                                <stop offset="100%" style="stop-color:#839958;stop-opacity:0"/>
+                            </radialGradient>
+                            <linearGradient id="rocketGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#105666"/>
+                                <stop offset="50%" style="stop-color:#839958"/>
+                                <stop offset="100%" style="stop-color:#D3968C"/>
+                            </linearGradient>
+                            <linearGradient id="circuitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#839958;stop-opacity:0.8"/>
+                                <stop offset="100%" style="stop-color:#D3968C;stop-opacity:0.5"/>
+                            </linearGradient>
+                            <filter id="glow">
+                                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                                <feMerge>
+                                    <feMergeNode in="coloredBlur"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        
+                        <circle cx="110" cy="110" r="100" fill="url(#glowGrad)"/>
+                        
+                        <g id="circuitRocket" filter="url(#glow)">
+                            <path d="M90 180 L90 140 M110 180 L110 130 M130 180 L130 145" 
+                                  stroke="url(#circuitGrad)" stroke-width="2" fill="none" 
+                                  stroke-dasharray="5,3"/>
+                            
+                            <path d="M70 160 L90 160 M110 155 L130 155 M95 145 L125 145" 
+                                  stroke="url(#circuitGrad)" stroke-width="1.5" fill="none"/>
+                            
+                            <circle cx="90" cy="160" r="3" fill="#D3968C"/>
+                            <circle cx="110" cy="155" r="3" fill="#D3968C"/>
+                            <circle cx="130" cy="155" r="3" fill="#D3968C"/>
+                            <circle cx="90" cy="140" r="2.5" fill="#839958"/>
+                            <circle cx="110" cy="130" r="2.5" fill="#839958"/>
+                            <circle cx="130" cy="145" r="2.5" fill="#839958"/>
+                            
+                            <ellipse cx="110" cy="135" rx="28" ry="38" 
+                                     fill="none" stroke="url(#circuitGrad)" stroke-width="2.5"
+                                     stroke-dasharray="8,4"/>
+                            
+                            <path d="M82 105 Q110 45 138 105" 
+                                  fill="none" stroke="url(#circuitGrad)" stroke-width="2.5"
+                                  stroke-dasharray="6,3"/>
+                            
+                            <rect x="95" y="105" width="30" height="20" rx="3" 
+                                  fill="rgba(16, 86, 102, 0.6)" stroke="#839958" stroke-width="2"/>
+                            <circle cx="110" cy="115" r="6" fill="#105666" stroke="#D3968C" stroke-width="1.5"/>
+                            <circle cx="110" cy="115" r="3" fill="#839958" opacity="0.6"/>
+                            
+                            <path d="M82 135 L65 160 L82 150 Z" 
+                                  fill="rgba(16, 86, 102, 0.5)" stroke="url(#circuitGrad)" stroke-width="2"/>
+                            <path d="M138 135 L155 160 L138 150 Z" 
+                                  fill="rgba(16, 86, 102, 0.5)" stroke="url(#circuitGrad)" stroke-width="2"/>
+                            
+                            <path d="M75 145 L70 155 M75 150 L68 158" 
+                                  stroke="#839958" stroke-width="1" stroke-dasharray="3,2"/>
+                            <path d="M145 145 L150 155 M145 150 L152 158" 
+                                  stroke="#839958" stroke-width="1" stroke-dasharray="3,2"/>
+                            
+                            <g id="exhaust">
+                                <circle cx="95" cy="175" r="4" fill="#839958" opacity="0.7">
+                                    <animate attributeName="cy" values="175;185;175" dur="0.3s" repeatCount="indefinite"/>
+                                    <animate attributeName="opacity" values="0.7;0.3;0.7" dur="0.3s" repeatCount="indefinite"/>
+                                </circle>
+                                <circle cx="110" cy="180" r="5" fill="#D3968C" opacity="0.6">
+                                    <animate attributeName="cy" values="180;192;180" dur="0.4s" repeatCount="indefinite"/>
+                                    <animate attributeName="opacity" values="0.6;0.2;0.6" dur="0.4s" repeatCount="indefinite"/>
+                                </circle>
+                                <circle cx="125" cy="175" r="4" fill="#839958" opacity="0.7">
+                                    <animate attributeName="cy" values="175;185;175" dur="0.3s" repeatCount="indefinite"/>
+                                    <animate attributeName="opacity" values="0.7;0.3;0.7" dur="0.3s" repeatCount="indefinite"/>
+                                </circle>
+                            </g>
+                        </g>
+                        
+                        <ellipse cx="110" cy="110" rx="85" ry="32" 
+                                 fill="none" stroke="#839958" stroke-width="1.5" 
+                                 opacity="0.5" stroke-dasharray="6,6">
+                            <animateTransform attributeName="transform" type="rotate" 
+                                from="0 110 110" to="360 110 110" dur="25s" repeatCount="indefinite"/>
+                        </ellipse>
+                        <ellipse cx="110" cy="110" rx="75" ry="28" 
+                                 fill="none" stroke="#D3968C" stroke-width="1" 
+                                 opacity="0.4" stroke-dasharray="4,4">
+                            <animateTransform attributeName="transform" type="rotate" 
+                                from="360 110 110" to="0 110 110" dur="20s" repeatCount="indefinite"/>
+                        </ellipse>
+                        
+                        <g id="binaryParticles" fill="#839958" opacity="0.4">
+                            <text x="50" y="60" font-size="10" font-family="monospace">0</text>
+                            <text x="170" y="70" font-size="10" font-family="monospace">1</text>
+                            <text x="45" y="140" font-size="10" font-family="monospace">10</text>
+                            <text x="175" y="150" font-size="10" font-family="monospace">01</text>
+                            <text x="60" y="180" font-size="10" font-family="monospace">1</text>
+                            <text x="160" y="175" font-size="10" font-family="monospace">0</text>
+                        </g>
+                        
+                        <circle cx="65" cy="65" r="2.5" fill="#f8f9fa">
+                            <animate attributeName="opacity" values="0.4;1;0.4" dur="2.5s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="155" cy="75" r="2" fill="#D3968C">
+                            <animate attributeName="opacity" values="1;0.4;1" dur="3s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="55" cy="135" r="1.5" fill="#839958">
+                            <animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="165" cy="145" r="2.5" fill="#f8f9fa">
+                            <animate attributeName="opacity" values="1;0.5;1" dur="2.8s" repeatCount="indefinite"/>
+                        </circle>
+                    </svg>
+                </div>
+            </div>
+            <h1 class="team-name">
+                <span class="team-name-glow">码上星航</span>
+                码上星航
+            </h1>
+            <p class="slogan">代码为翼，星辰为引，航向 AI 未来</p>
+        </section>
+
+        <!-- 主要内容 - 终端窗口样式 -->
+        <section class="main-content">
+            <!-- 终端窗口 1：团队成员 -->
+            <div class="terminal-window">
+                <div class="terminal-header">
+                    <div class="terminal-buttons">
+                        <div class="terminal-btn terminal-btn-red"></div>
+                        <div class="terminal-btn terminal-btn-yellow"></div>
+                        <div class="terminal-btn terminal-btn-green"></div>
+                    </div>
+                    <div class="terminal-title">team_members.exe</div>
+                </div>
+                <div class="terminal-content">
+                    <div class="terminal-title-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                        <span class="terminal-title-text">团队成员</span>
+                    </div>
+                    <div class="team-members">
+                        <div class="member-item">
+                            <svg class="member-icon" viewBox="0 0 24 24">
+                                <path d="M12 2L2 22h20L12 2zm0 3.5L18.5 20H5.5L12 5.5z"/>
+                                <path d="M12 8l-2 4h4l-2-4zm0 6l-1.5 3h3L12 14z"/>
+                            </svg>
+                            <div class="member-info">
+                                <div class="member-name">王慧馨</div>
+                                <div class="member-role">组长 · Team Leader</div>
+                            </div>
+                        </div>
+                        <div class="member-item">
+                            <svg class="member-icon" viewBox="0 0 24 24">
+                                <path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/>
+                            </svg>
+                            <div class="member-info">
+                                <div class="member-name">周雨</div>
+                                <div class="member-role">技术支持 · Tech Support</div>
+                            </div>
+                        </div>
+                        <div class="member-item">
+                            <svg class="member-icon" viewBox="0 0 24 24">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                            <div class="member-info">
+                                <div class="member-name">陈文千</div>
+                                <div class="member-role">团队成员 · Member</div>
+                            </div>
+                        </div>
+                        <div class="member-item">
+                            <svg class="member-icon" viewBox="0 0 24 24">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                            <div class="member-info">
+                                <div class="member-name">黄静</div>
+                                <div class="member-role">团队成员 · Member</div>
+                            </div>
+                        </div>
+                        <div class="member-item">
+                            <svg class="member-icon" viewBox="0 0 24 24">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                            <div class="member-info">
+                                <div class="member-name">黄义佳</div>
+                                <div class="member-role">团队成员 · Member</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 终端窗口 2：管理制度 -->
+            <div class="terminal-window">
+                <div class="terminal-header">
+                    <div class="terminal-buttons">
+                        <div class="terminal-btn terminal-btn-red"></div>
+                        <div class="terminal-btn terminal-btn-yellow"></div>
+                        <div class="terminal-btn terminal-btn-green"></div>
+                    </div>
+                    <div class="terminal-title">team_rules.cfg</div>
+                </div>
+                <div class="terminal-content">
+                    <div class="terminal-title-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                        </svg>
+                        <span class="terminal-title-text">管理制度</span>
+                    </div>
+                    <div class="rules-grid">
+                        <div class="rule-card">
+                            <span class="rule-number">01</span>
+                            <span class="rule-text">准时守信，高效协作</span>
+                        </div>
+                        <div class="rule-card">
+                            <span class="rule-number">02</span>
+                            <span class="rule-text">分工明确，尽职尽责</span>
+                        </div>
+                        <div class="rule-card">
+                            <span class="rule-number">03</span>
+                            <span class="rule-text">开放沟通，共克难题</span>
+                        </div>
+                        <div class="rule-card">
+                            <span class="rule-number">04</span>
+                            <span class="rule-text">和睦互助，共享成果</span>
+                        </div>
+                        <div class="rule-card">
+                            <span class="rule-number">05</span>
+                            <span class="rule-text">严守机密，保护创新</span>
+                        </div>
+                        <div class="rule-card">
+                            <span class="rule-number">06</span>
+                            <span class="rule-text">精益求精，主动学习</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 终端窗口 3：技术栈星盘 -->
+            <div class="terminal-window">
+                <div class="terminal-header">
+                    <div class="terminal-buttons">
+                        <div class="terminal-btn terminal-btn-red"></div>
+                        <div class="terminal-btn terminal-btn-yellow"></div>
+                        <div class="terminal-btn terminal-btn-green"></div>
+                    </div>
+                    <div class="terminal-title">tech_stack.dat</div>
+                </div>
+                <div class="terminal-content">
+                    <div class="terminal-title-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <span class="terminal-title-text">技术栈</span>
+                    </div>
+                    <div class="radar-container">
+                        <div class="radar-wrapper">
+                            <!-- 星盘装饰环 -->
+                            <div class="astrolabe-ring ring-1"></div>
+                            <div class="astrolabe-ring ring-2"></div>
+                            <div class="astrolabe-ring ring-3"></div>
+                            
+                            <!-- 星盘刻度 -->
+                            <div class="astrolabe-markings" id="astrolabeMarkings"></div>
+                            
+                            <canvas id="techRadar"></canvas>
+                        </div>
+                        <!-- 导航仪表盘 -->
+                        <div class="nav-dashboard">
+                            <div class="nav-item" title="核心开发">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/>
+                                </svg>
+                            </div>
+                            <div class="nav-item" title="业务实现">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/>
+                                </svg>
+                            </div>
+                            <div class="nav-item" title="数据处理">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M4 18h16c.55 0 1-.45 1-1V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1zM4 7v10h16V7H4zm2 2h3v6H6V9zm5 0h3v6h-3V9zm5 0h3v6h-3V9z"/>
+                                </svg>
+                            </div>
+                            <div class="nav-item" title="前端实现">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M12 2L2 22h20L12 2zm0 3.8L18.2 20H5.8L12 5.8zM11 16h2v2h-2zm0-8h2v6h-2z"/>
+                                </svg>
+                            </div>
+                            <div class="nav-item" title="后端搭建">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm0 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/>
+                                </svg>
+                            </div>
+                            <div class="nav-item" title="团队协作">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p class="footer-text">
+                <span class="footer-accent">✦</span>
+                码上星航 · 启航 AI 新征程
+                <span class="footer-accent">✦</span>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // ==================== 代码背景纹理 ====================
+        function createCodeBackground() {
+            const container = document.getElementById('codeBackground');
+            const columnCount = Math.floor(window.innerWidth / 80);
+            const codeChars = '01{}[]<>;/=*+-AI%&|!?@#$CODEfunctionvarletconstreturnifelseforwhileimportexportclassinterface{}[]';
+            
+            for (let i = 0; i < columnCount; i++) {
+                const column = document.createElement('div');
+                column.className = 'code-column';
+                column.style.left = (i * 80 + Math.random() * 40) + 'px';
+                column.style.animationDuration = (20 + Math.random() * 20) + 's';
+                column.style.animationDelay = (Math.random() * 10) + 's';
+                
+                let chars = '';
+                const charCount = Math.floor(Math.random() * 50 + 30);
+                
+                for (let j = 0; j < charCount; j++) {
+                    chars += codeChars.charAt(Math.floor(Math.random() * codeChars.length)) + '\n';
+                }
+                
+                column.textContent = chars;
+                container.appendChild(column);
+            }
+        }
+
+        // ==================== 星盘刻度 ====================
+        function createAstrolabeMarkings() {
+            const container = document.getElementById('astrolabeMarkings');
+            const markingCount = 24;
+            
+            for (let i = 0; i < markingCount; i++) {
+                const marking = document.createElement('div');
+                marking.className = 'marking';
+                marking.style.transform = `rotate(${i * (360 / markingCount)}deg)`;
+                
+                if (i % 6 === 0) {
+                    marking.style.height = '12px';
+                    marking.style.width = '3px';
+                    marking.style.background = 'rgba(131, 153, 88, 0.6)';
+                }
+                
+                container.appendChild(marking);
+            }
+        }
+
+        // ==================== Three.js 粒子系统 ====================
+        class ParticleSystem {
+            constructor() {
+                this.canvas = document.getElementById('particles-canvas');
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: true });
+                this.particles = null;
+                this.mouseX = 0;
+                this.mouseY = 0;
+                this.targetX = 0;
+                this.targetY = 0;
+                
+                this.init();
+                this.animate();
+                this.addEventListeners();
+            }
+
+            init() {
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.camera.position.z = 500;
+
+                const particleCount = 200;
+                const geometry = new THREE.BufferGeometry();
+                const positions = new Float32Array(particleCount * 3);
+                const colors = new Float32Array(particleCount * 3);
+
+                const color1 = new THREE.Color('#839958');
+                const color2 = new THREE.Color('#D3968C');
+
+                for (let i = 0; i < particleCount; i++) {
+                    positions[i * 3] = (Math.random() - 0.5) * 800;
+                    positions[i * 3 + 1] = (Math.random() - 0.5) * 800;
+                    positions[i * 3 + 2] = (Math.random() - 0.5) * 800;
+
+                    const mixedColor = color1.clone().lerp(color2, Math.random());
+                    colors[i * 3] = mixedColor.r;
+                    colors[i * 3 + 1] = mixedColor.g;
+                    colors[i * 3 + 2] = mixedColor.b;
+                }
+
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+                const material = new THREE.PointsMaterial({
+                    size: 4,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.8,
+                    blending: THREE.AdditiveBlending
+                });
+
+                this.particles = new THREE.Points(geometry, material);
+                this.scene.add(this.particles);
+
+                this.lineMaterial = new THREE.LineBasicMaterial({
+                    color: 0x839958,
+                    transparent: true,
+                    opacity: 0.15
+                });
+            }
+
+            addEventListeners() {
+                document.addEventListener('mousemove', (event) => {
+                    this.mouseX = (event.clientX - window.innerWidth / 2) * 0.5;
+                    this.mouseY = -(event.clientY - window.innerHeight / 2) * 0.5;
+                });
+
+                window.addEventListener('resize', () => {
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.scene.remove(this.particles);
+                    this.init();
+                });
+            }
+
+            updateLines() {
+                const positions = this.particles.geometry.attributes.position.array;
+                const linePositions = [];
+                const maxDistance = 120;
+
+                for (let i = 0; i < positions.length / 3; i++) {
+                    for (let j = i + 1; j < positions.length / 3; j++) {
+                        const dx = positions[i * 3] - positions[j * 3];
+                        const dy = positions[i * 3 + 1] - positions[j * 3 + 1];
+                        const dz = positions[i * 3 + 2] - positions[j * 3 + 2];
+                        const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+                        if (distance < maxDistance) {
+                            linePositions.push(
+                                positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2],
+                                positions[j * 3], positions[j * 3 + 1], positions[j * 3 + 2]
+                            );
+                        }
+                    }
+                }
+
+                const lineGeometry = new THREE.BufferGeometry();
+                lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+                
+                const oldLines = this.scene.children.find(child => child.type === 'LineSegments');
+                if (oldLines) {
+                    this.scene.remove(oldLines);
+                }
+
+                const lines = new THREE.LineSegments(lineGeometry, this.lineMaterial);
+                this.scene.add(lines);
+            }
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+
+                this.targetX += (this.mouseX - this.targetX) * 0.05;
+                this.targetY += (this.mouseY - this.targetY) * 0.05;
+
+                this.particles.rotation.x += 0.0005;
+                this.particles.rotation.y += 0.001;
+                
+                this.particles.position.x += (this.targetX - this.particles.position.x) * 0.02;
+                this.particles.position.y += (this.targetY - this.particles.position.y) * 0.02;
+
+                const positions = this.particles.geometry.attributes.position.array;
+                const time = Date.now() * 0.0005;
+                
+                for (let i = 0; i < positions.length / 3; i++) {
+                    positions[i * 3 + 1] += Math.sin(time + i) * 0.2;
+                }
+                
+                this.particles.geometry.attributes.position.needsUpdate = true;
+
+                this.updateLines();
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+
+        // ==================== 技术雷达图（星盘样式） ====================
+        function initTechRadar() {
+            const ctx = document.getElementById('techRadar').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        '核心开发',
+                        '业务实现', 
+                        '数据处理',
+                        '前端实现',
+                        '后端搭建',
+                        '团队协作'
+                    ],
+                    datasets: [{
+                        label: '团队技术能力',
+                        data: [92, 88, 85, 90, 83, 95],
+                        backgroundColor: 'rgba(131, 153, 88, 0.3)',
+                        borderColor: '#839958',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#D3968C',
+                        pointBorderColor: '#f8f9fa',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(131, 153, 88, 0.4)',
+                                lineWidth: 1.5
+                            },
+                            grid: {
+                                color: 'rgba(131, 153, 88, 0.25)',
+                                lineWidth: 1
+                            },
+                            pointLabels: {
+                                color: '#f8f9fa',
+                                font: {
+                                    size: 11,
+                                    family: "'Fira Code', 'Courier New', monospace",
+                                    weight: '600'
+                                },
+                                backdropColor: 'transparent',
+                                padding: 8
+                            },
+                            ticks: {
+                                display: true,
+                                backdropColor: 'transparent',
+                                color: 'rgba(131, 153, 88, 0.6)',
+                                font: {
+                                    size: 9,
+                                    family: "'Fira Code', 'Courier New', monospace"
+                                },
+                                stepSize: 20,
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(10, 51, 35, 0.95)',
+                            titleColor: '#D3968C',
+                            bodyColor: '#f8f9fa',
+                            borderColor: '#839958',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false,
+                            titleFont: {
+                                family: "'Fira Code', 'Courier New', monospace",
+                                size: 12,
+                                weight: '600'
+                            },
+                            bodyFont: {
+                                family: "'Fira Code', 'Courier New', monospace",
+                                size: 11
+                            },
+                            callbacks: {
+                                label: function(context) {
+                                    return '能力值：' + context.parsed.r + '/100';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            new ParticleSystem();
+            createCodeBackground();
+            createAstrolabeMarkings();
+            initTechRadar();
+            
+            const windows = document.querySelectorAll('.terminal-window');
+            windows.forEach((win, index) => {
+                win.style.opacity = '0';
+                win.style.transform = 'translateY(30px)';
+                setTimeout(() => {
+                    win.style.transition = 'all 0.6s ease-out';
+                    win.style.opacity = '1';
+                    win.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+
+        window.addEventListener('resize', function() {
+            const container = document.getElementById('codeBackground');
+            container.innerHTML = '';
+            createCodeBackground();
+        });
+    </script>
+</body>
+</html>
